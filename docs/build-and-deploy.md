@@ -307,3 +307,8 @@ builder.AddJsxCore(options =>
 - Does not support MVC controllers (`IViewEngine`), `options.Globals.Register` reflection-based
   .NET interop, anonymous view model objects (`new { ... }`), and runtime compilation
   (`CompileOnStartup`).
+
+> [!NOTE]
+> Publishing with Native AOT currently produces trim and AOT warnings from Jint, JsxCore's embedded
+> JavaScript engine. These come from unused CLR interop paths and do not affect server rendering,
+> though projects treating warnings as errors will need to exempt them.
