@@ -109,7 +109,14 @@ public sealed class JsxServerRenderer(
         ExecuteAsync(view, modelJson, contextJson, services, "readHead", cancellationToken);
 
     private string Serialize(object? value) =>
-        JsonSerializer.Serialize(value, _options.JsonSerializerOptions);
+        value switch
+        {
+            null => "null",
+            IReadOnlyDictionary<string, object?> context => JsonSerializer.Serialize(
+                context,
+                (System.Text.Json.Serialization.Metadata.JsonTypeInfo)ServerRenderJsonContext.Default.IReadOnlyDictionaryStringObject),
+            _ => SerializeModel(value, _options.JsonSerializerOptions)
+        };
 
     private async Task<ServerRenderResult> ExecuteAsync(
         LocatedView view,

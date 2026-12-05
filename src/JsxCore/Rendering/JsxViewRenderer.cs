@@ -50,8 +50,10 @@ public sealed class JsxViewRenderer(
 
         // The view and the document around it are handed the same model and the same context, so
         // both are written out once here and the two consumers share them.
-        var modelJson = JsonSerializer.Serialize(request.Model, _options.JsonSerializerOptions);
-        var contextJson = JsonSerializer.Serialize(context, _options.JsonSerializerOptions);
+        var modelJson = SerializeModel(request.Model, _options.JsonSerializerOptions);
+        var contextJson = JsonSerializer.Serialize(
+            context,
+            (JsonTypeInfo)ServerRenderJsonContext.Default.DictionaryStringObject);
 
         ServerRenderResult? serverResult;
         if (renderMode is RenderMode.Server or RenderMode.ServerAndClient)
