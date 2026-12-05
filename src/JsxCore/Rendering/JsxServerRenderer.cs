@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Acornima.Ast;
 using Jint;
@@ -10,6 +11,7 @@ using JsxCore.Compilation;
 using JsxCore.Compilation.Assets;
 using JsxCore.Compilation.Modules;
 using JsxCore.Interop;
+using JsxCore.Serialization;
 using JsonParser = Jint.Native.Json.JsonParser;
 
 namespace JsxCore.Rendering;
@@ -180,7 +182,7 @@ public sealed class JsxServerRenderer(
             var html = result.Get("html").AsString();
             var headValue = result.Get("head");
             var head = headValue.IsString()
-                ? JsonSerializer.Deserialize<HeadDescriptor>(headValue.AsString(), SerializerOptions)
+                ? JsonSerializer.Deserialize(headValue.AsString(), ServerRenderJsonContext.Default.HeadDescriptor)
                 : null;
 
             return new ServerRenderResult(html, head);
@@ -205,7 +207,16 @@ public sealed class JsxServerRenderer(
         }
     }
 
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "Callers targeting Native AOT register a JsonSerializerContext on JsxCoreOptions.JsonSerializerOptions.")]
+    [UnconditionalSuppressMessage(
+        "AOT",
+        "IL3050",
+        Justification = "Callers targeting Native AOT register a JsonSerializerContext on JsxCoreOptions.JsonSerializerOptions.")]
+    private static string SerializeModel(object? model, JsonSerializerOptions options) =>
+        model is null ? "null" : JsonSerializer.Serialize(model, model.GetType(), options);
 
     /// <summary>
     /// The global a view reads through <c>isServerRender()</c>.
